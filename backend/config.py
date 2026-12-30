@@ -27,5 +27,4 @@ DEMO_PASSWORD_ACAK = not os.getenv('DEMO_PASSWORD')
 DEMO_PASSWORD = os.getenv('DEMO_PASSWORD') or secrets.token_urlsafe(10)
 STAFF_PASSWORD = os.getenv('STAFF_PASSWORD') or DEMO_PASSWORD
 
-# Hasil "npm run build" dari front-end.
 FRONTEND_DIR = BASE_DIR.parent/'frontend'/'dist'
