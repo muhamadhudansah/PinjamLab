@@ -1,21 +1,20 @@
 """PinjamLab. Satu proses Flask untuk demo data di memori."""
-import os
-import secrets
 from datetime import date
 from threading import RLock
-from pathlib import Path
 
 from flask import Flask, request, jsonify, session, abort
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import generate_password_hash, check_password_hash
 
-app = Flask(__name__, static_folder=str(Path(__file__).resolve().parents[1]/'frontend'), static_url_path='')
-app.config.update(SECRET_KEY=os.getenv('SECRET_KEY') or secrets.token_hex(32),
+import config
+
+app = Flask(__name__, static_folder=str(config.FRONTEND_DIR), static_url_path='')
+app.config.update(SECRET_KEY=config.SECRET_KEY,
                   MAX_CONTENT_LENGTH=16384, SESSION_COOKIE_SAMESITE='Lax',
-                  SESSION_COOKIE_SECURE=os.getenv('HTTPS_ONLY')=='1')
+                  SESSION_COOKIE_SECURE=config.HTTPS_ONLY)
 lock = RLock()
-demo = os.getenv('DEMO_PASSWORD') or secrets.token_urlsafe(10)
-staff = generate_password_hash(os.getenv('STAFF_PASSWORD') or demo)
+demo = config.DEMO_PASSWORD
+staff = generate_password_hash(config.STAFF_PASSWORD)
 students = {f'M0{i}': dict(id=f'M0{i}', nama=n, nim=f'00{i}', pwd=generate_password_hash(demo))
             for i,n in enumerate(['Dina','Rafi'],1)}
 tools = {f'A0{i}': dict(id=f'A0{i}',nama=n) for i,n in enumerate(
@@ -180,8 +179,8 @@ def crud(kind,uid=None):
         return jsonify(result),200 if old else 201
 
 if __name__=='__main__':
-    if not os.getenv('DEMO_PASSWORD'):
+    if config.DEMO_PASSWORD_ACAK:
         print('Kata sandi demo sementara untuk 001 dan 002:',demo,flush=True)
-        if not os.getenv('STAFF_PASSWORD'):
+        if config.STAFF_PASSWORD==demo:
             print('PT01 memakai kata sandi demo yang sama.',flush=True)
-    app.run(host='127.0.0.1',port=int(os.getenv('PORT','5000')),debug=False)
+    app.run(host=config.HOST,port=config.PORT,debug=False)

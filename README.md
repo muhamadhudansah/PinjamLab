@@ -1,43 +1,87 @@
-# PinjamLab — Tugas 11
+# PinjamLab
 
-Prototipe lokal. Gunakan data fiktif. Hanya satu proses Flask, dengan dictionary di RAM. Perubahan hilang saat proses dimulai ulang. Frontend memakai fetch ke /api melalui asal yang sama. Tidak ada basis data atau akun AWS yang diperlukan untuk demo lokal.
+Aplikasi peminjaman alat laboratorium untuk tugas Komputasi Awan dan Terdistribusi. Data hanya contoh dan disimpan di memori, sehingga kembali ke awal saat server dimulai ulang.
 
-## Windows PowerShell
-Buka folder PinjamLab setelah ZIP diekstrak. Gunakan Python 3.11 atau 3.12.
+- Aplikasi: https://pinjamlab-frontend.vercel.app
+- Kode: https://github.com/muhamadhudansah/PinjamLab
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe backend\test_api.py
-.\.venv\Scripts\python.exe backend\app.py
-```
+## Penerapan Twelve-Factor App
 
-## Linux atau macOS
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python backend/test_api.py
-.venv/bin/python backend/app.py
-```
-
-Buka http://127.0.0.1:5000 di browser. Kata sandi demo acak muncul di terminal saat aplikasi dijalankan. Gunakan PT01 untuk petugas, atau 001 dan 002 untuk mahasiswa. Akun baru dibuat lewat Daftar. Untuk berhenti, gunakan Ctrl+C.
-
-## Alur demonstrasi
-
-1. Masuk sebagai petugas. Dari 4 unit, A01 sedang dipinjam Dina dan 3 unit tersedia.
-2. Pilih Peminjaman, Catat pinjaman, Rafi, Mikroskop A03. Isi tanggal lalu simpan. Periksa Dashboard. Dua unit kini dipinjam.
-3. Ubah transaksi A03 menjadi Dikembalikan. Jumlah tersedia kembali menjadi tiga.
-4. Coba hapus A01 dari Alat. Sistem menolak penghapusan karena riwayat pinjaman masih merujuk A01.
-5. Keluar dan daftar dengan NIM baru. Masuk sebagai mahasiswa dan lihat menu Dashboard.
+| Prinsip | Penerapan |
+|---|---|
+| Codebase | Satu repositori Git untuk front-end dan back-end. Kode yang sama dipakai di komputer developer dan di Vercel. |
+| Dependencies | Back-end: `backend/conda.yaml` (lingkungan Conda) dan `backend/requirements.txt` (paket pip). Front-end: `frontend/package.json` dan `package-lock.json`. |
+| Config | Semua pengaturan dibaca dari environment variable. Contohnya ada di `.env.example`. File `.env` tidak masuk Git. |
 
 ## Struktur
 
-- frontend/ memuat HTML, CSS, dan JavaScript. Font utama Inter dengan cadangan Arial.
-- backend/app.py memuat server HTTP, sesi, data awal dan API. Metode DELETE menggunakan badan JSON kosong {}.
-- backend/test_api.py menguji 27 respons dalam proses terpisah dengan akun uji.
-- scripts/cek-ec2.sh menampilkan informasi Linux tanpa membuat atau menghapus sumber daya. Di terminal Linux jalankan bash scripts/cek-ec2.sh dari folder proyek. Jika hanya skripnya yang disalin, gunakan bash cek-ec2.sh.
-- requirements.txt mencantumkan dependensi utama. Variabel lingkungan opsional meliputi PORT, SECRET_KEY, DEMO_PASSWORD, STAFF_PASSWORD, dan HTTPS_ONLY (1 untuk cookie HTTPS). Jangan simpan kredensial di Git.
+```
+backend/
+  app.py             API Flask
+  config.py          membaca environment variable
+  conda.yaml         lingkungan Conda
+  requirements.txt   paket pip yang dipakai conda.yaml
+  .env.example       contoh konfigurasi
+  test_api.py        tes API
+frontend/
+  index.html, profil.html, *.js, style.css
+  config.js          membaca environment variable VITE_
+  package.json       dependensi JavaScript
+  package-lock.json  versi yang dikunci
+  .env.example       contoh konfigurasi
+  vercel.json        pengaturan build di Vercel
+```
+
+## Menjalankan di komputer (Windows PowerShell)
+
+Butuh Conda (Miniforge, Miniconda, atau Anaconda) dan Node.js 20.19, 22.12, atau lebih baru.
+
+Terminal 1 (Anaconda Prompt atau Miniforge Prompt), back-end:
+
+```powershell
+cd backend
+conda env create -f conda.yaml
+conda activate pinjamlab
+copy .env.example .env
+python app.py
+```
+
+Terminal 2, front-end:
+
+```powershell
+cd frontend
+npm ci
+copy .env.example .env
+npm run dev
+```
+
+Buka alamat yang muncul di terminal 2, biasanya http://localhost:5173. Masuk dengan PT01 (petugas) atau 001 (mahasiswa). Kata sandinya muncul di terminal 1, atau isi sendiri lewat `DEMO_PASSWORD` di `backend/.env`.
+
+Jika `conda.yaml` atau `requirements.txt` berubah, jalankan `conda env update -f conda.yaml --prune`. Di Linux atau macOS, ganti `copy` dengan `cp`.
+
+Tanpa Conda, gunakan virtual environment: `py -m venv .venv`, lalu `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+
+## Environment variable
+
+| Variabel | Bagian | Kegunaan |
+|---|---|---|
+| `APP_ENV` | back-end | `development` atau `production` |
+| `HOST`, `PORT` | back-end | Alamat dan port server |
+| `SECRET_KEY` | back-end | Kunci cookie sesi. Wajib saat production |
+| `DEMO_PASSWORD`, `STAFF_PASSWORD` | back-end | Kata sandi akun contoh. Wajib saat production |
+| `HTTPS_ONLY` | back-end | `1` jika aplikasi dibuka lewat HTTPS |
+| `VITE_API_URL` | front-end | Alamat API |
+| `VITE_DEMO_MODE` | front-end | `true`, `false`, atau `auto` |
+| `API_PROXY_TARGET` | front-end | Alamat Flask untuk `npm run dev` |
+
+## Tes
+
+```powershell
+cd backend
+conda activate pinjamlab
+python test_api.py
+```
 
 ## Batasan
 
-Server pengembangan ini hanya untuk localhost. Akses tulis memakai satu proses dengan kunci saat transaksi. Replika tidak berbagi dictionary. Arsitektur beberapa zona dalam laporan adalah usulan untuk demo baca. Praktik EC2 Tugas 11 hanya memerlukan Linux dan Bash. Jangan unggah .venv, berkas kunci, atau bukti identitas ke GitHub.
+Vercel hanya menjalankan front-end, sehingga versi di sana memakai data demo di browser. Server Flask bawaan hanya untuk development. Jangan unggah `.env`, `.venv`, `node_modules`, atau berkas kunci ke GitHub.

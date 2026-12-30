@@ -1,4 +1,4 @@
-'use strict';
+import {anggota} from './anggota.js';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e};
 for(const a of anggota){
  const card=el('article','member');

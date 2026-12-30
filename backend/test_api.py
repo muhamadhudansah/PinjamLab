@@ -1,7 +1,7 @@
 """Jalankan di proses uji terpisah, tanpa server atau jaringan eksternal."""
 import os
 import unittest
-os.environ.update(DEMO_PASSWORD='contohUji',STAFF_PASSWORD='contohUji')
+os.environ.update(APP_ENV='development',DEMO_PASSWORD='contohUji',STAFF_PASSWORD='contohUji')
 from app import app
 
 class TestPinjam(unittest.TestCase):

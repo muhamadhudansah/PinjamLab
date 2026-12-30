@@ -1,17 +1,18 @@
-'use strict';
+import {API_URL,DEMO_MODE} from './config.js';
+import {DEMO_PASSWORD,demoApi} from './demo-api.js';
 const $=s=>document.querySelector(s),root=$('#app'),dlg=$('dialog');
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const paths={lab:'M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10M10 18h1',box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5',check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 3',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',plus:'M12 5v14M5 12h14'};
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
 const logo=`<div class="logo">${icon('lab')}PinjamLab</div>`;
 let user,page,rows,timer;
-// Tanpa server Flask (/api/health tidak ada), gunakan data demo di browser.
+// VITE_DEMO_MODE: true = data demo, false = API Flask, auto = data demo hanya jika API tidak ada.
 let demo;
-const isDemo=()=>demo??=fetch('/api/health').then(async r=>{try{return !(r.ok&&(await r.json()).status==='ok')}catch{return true}}).catch(e=>{demo=undefined;throw e});
+const isDemo=()=>demo??=DEMO_MODE!=='auto'?Promise.resolve(DEMO_MODE==='true'):fetch(API_URL+'/health').then(async r=>{try{return !(r.ok&&(await r.json()).status==='ok')}catch{return true}}).catch(e=>{demo=undefined;throw e});
 async function api(path,method='GET',body){
  if(await isDemo())try{return await demoApi(path,method,body)}
   catch(e){if(e.status===401&&path!=='login'){dlg.close();auth()}throw e}
- const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const r=await fetch(API_URL+'/'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(r.status===204)return;
  const data=await r.json();
  if(!r.ok){if(r.status===401&&path!=='login'){dlg.close();auth()}throw Error(data.error)}
