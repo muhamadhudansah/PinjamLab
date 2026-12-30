@@ -1,8 +1,4 @@
-"""Semua konfigurasi back-end dibaca dari environment variable.
 
-Saat development, nilainya diambil dari backend/.env (lihat .env.example).
-Variabel yang sudah ada di sistem tidak ditimpa oleh isi .env.
-"""
 import os
 import secrets
 from pathlib import Path
@@ -25,7 +21,7 @@ HOST = os.getenv('HOST') or '127.0.0.1'
 PORT = int(os.getenv('PORT') or 5000)
 HTTPS_ONLY = (os.getenv('HTTPS_ONLY') or '0') == '1'
 
-# Saat development, nilai rahasia yang kosong diganti nilai acak sementara.
+
 SECRET_KEY = os.getenv('SECRET_KEY') or secrets.token_hex(32)
 DEMO_PASSWORD_ACAK = not os.getenv('DEMO_PASSWORD')
 DEMO_PASSWORD = os.getenv('DEMO_PASSWORD') or secrets.token_urlsafe(10)
