@@ -5,7 +5,12 @@ const paths={lab:'M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10M10 18h1'
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
 const logo=`<div class="logo">${icon('lab')}PinjamLab</div>`;
 let user,page,rows,timer;
+// Tanpa server Flask (/api/health tidak ada), gunakan data demo di browser.
+let demo;
+const isDemo=()=>demo??=fetch('/api/health').then(async r=>{try{return !(r.ok&&(await r.json()).status==='ok')}catch{return true}}).catch(e=>{demo=undefined;throw e});
 async function api(path,method='GET',body){
+ if(await isDemo())try{return await demoApi(path,method,body)}
+  catch(e){if(e.status===401&&path!=='login'){dlg.close();auth()}throw e}
  const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(r.status===204)return;
  const data=await r.json();
@@ -21,7 +26,8 @@ function auth(reg=false){
  root.innerHTML=`<div class="auth"><form class="panel">${logo}<h1>${reg?'Daftar akun mahasiswa':'Masuk ke PinjamLab'}</h1><p>${reg?'Gunakan NIM untuk membuat akun.':'Cek ketersediaan alat laboratorium.'}</p>
  ${reg?regFields():input('login','NIM atau ID petugas')}${pwd()}${reg?input('confirm','Ulangi kata sandi','password'):''}
  <p class="error" role="alert"></p><button class="btn">${reg?'Daftar':'Masuk'}</button>
- <button class="link" type="button">${reg?'Sudah punya akun? Masuk':'Mahasiswa baru? Daftar di sini'}</button></form></div>`;
+ <button class="link" type="button">${reg?'Sudah punya akun? Masuk':'Mahasiswa baru? Daftar di sini'}</button><a class="profile-link" href="profil.html">Profil anggota kelompok</a></form></div>`;
+ isDemo().then(d=>{if(d&&!reg&&$('.panel p'))$('.panel p').insertAdjacentHTML('afterend',`<div class="info">Mode demo. Masuk dengan PT01 (petugas) atau 001 (mahasiswa), kata sandi <b>${DEMO_PASSWORD}</b>.</div>`)}).catch(()=>{});
  $('.link').onclick=()=>auth(!reg);
  $('form').onsubmit=async e=>{
   e.preventDefault();const data=Object.fromEntries(new FormData(e.target));
@@ -44,7 +50,7 @@ async function show(key){
  const stats=[['Total alat',list.length,'box',''],['Tersedia',free,'check','good'],['Sedang dipinjam',list.length-free,'clock','busy']];
  const cols={dashboard:['ID','Nama alat','Status','Batas kembali'],alat:['ID','Nama alat','Status','Tindakan'],mahasiswa:['ID','Nama mahasiswa','NIM','Tindakan'],peminjaman:['Mahasiswa','Alat','Batas kembali','Status','Tindakan']};
  const title=dash?'Dashboard':loan?'Daftar peminjaman':'Data '+key;
- root.innerHTML=`<header>${logo}<nav>${Object.keys(names).filter(k=>staff||k==='dashboard').map(k=>`<button data-page="${k}" class="${key===k?'on':''}">${names[k]}</button>`).join('')}</nav><div class="user">${staff?'Petugas':esc(user.nama)} <button id="out">Keluar</button></div></header>
+ root.innerHTML=`<header>${logo}<nav>${Object.keys(names).filter(k=>staff||k==='dashboard').map(k=>`<button data-page="${k}" class="${key===k?'on':''}">${names[k]}</button>`).join('')}</nav><div class="user"><a href="profil.html">Profil anggota</a> ${staff?'Petugas':esc(user.nama)} <button id="out">Keluar</button></div></header>
  <main><div class="line"><div><h1>${title}</h1><p>${{dashboard:'Pantau ketersediaan setiap unit alat laboratorium.',alat:'Setiap ID mewakili satu unit alat.',mahasiswa:'Kelola identitas mahasiswa yang terdaftar.',peminjaman:'Catat peminjaman dan pengembalian alat.'}[key]}</p></div>
  ${dash?'':`<button class="btn" id="add">${icon('plus')}${loan?'Catat pinjaman':'Tambah '+key}</button>`}</div>
  ${dash?`<div class="stats">${stats.map(([l,n,k,c])=>`<div class="stat"><span class="ico ${c}">${icon(k)}</span><div>${l}<strong>${n}</strong></div></div>`).join('')}</div>`:''}

@@ -36,3 +36,11 @@ dialog::backdrop{background:#0f253970}dialog .actions{justify-content:flex-end;m
 .info{padding:12px;background:#f0f5f8;border-radius:7px;margin-top:15px;line-height:1.5}
 .error{color:#9e2020;font-size:14px}output:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:13px 22px;border-radius:9px;background:#14344c;color:white}
 @media(max-width:850px){header{height:auto;flex-wrap:wrap;padding-block:12px 0;gap:12px}nav{order:3;width:100%;height:44px;overflow:auto}.user{font-size:12px}.stats{gap:7px}.stat{padding:12px;display:block;font-size:13px}.ico{display:none}.stat strong{font-size:24px}section .line{flex-wrap:wrap;gap:12px}.search,.search input{width:100%}h1{font-size:23px}main>.line{align-items:flex-start;flex-wrap:wrap}.auth{padding:13px}.panel{padding:23px}.logo{font-size:19px}}
+
+a{color:#00766e;font-weight:600}header a{color:#e1eaf0;font-size:14px;text-decoration:none}header a:hover{text-decoration:underline}header a.logo{font-size:22px;color:white}
+.profile-link{display:block;text-align:center;margin-top:14px;font-size:14px}
+.team{display:grid;grid-template-columns:repeat(2,1fr);gap:17px;margin:24px 0}
+.member{display:flex;align-items:center;gap:20px;background:white;border:1px solid #d9e3eb;border-radius:14px;padding:22px}
+.photo{width:92px;height:92px;border-radius:50%;flex-shrink:0;object-fit:cover;display:grid;place-items:center;background:#dff5ed;color:#006855;font-size:30px;font-weight:700}
+.member p{margin-top:4px}.member .role{color:#00766e;font-weight:600}
+@media(max-width:700px){.team{grid-template-columns:1fr}}
