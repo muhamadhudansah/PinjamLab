@@ -1,6 +1,5 @@
 'use strict';
-// Mode demo: pengganti API Flask saat hanya front-end yang di-deploy (misalnya di Vercel).
-// Aturannya mengikuti backend/app.py. Data disimpan di sessionStorage tab ini saja.
+
 export const DEMO_PASSWORD='demo1234';
 export const demoApi=(()=>{
  const KEY='pinjamlab-demo';
